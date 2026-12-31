@@ -27,6 +27,11 @@ check_one() {
   $PY "$TOOLS/compare_routes.py" -i "$id" --out "$out" --plip-args="$args" \
       > "$out/$l.compare.txt" 2>&1
   rc=$?
+  $PY -c "import lxml.etree, gemmi, openbabel" 2>/dev/null || {
+    echo "ERROR: $PY cannot import lxml, gemmi and openbabel" >&2; exit 1; }
+  [ -f "$TOOLS/compare_routes.py" ] && [ -f "$TOOLS/triage_routes.py" ] || {
+    echo "ERROR: tools not found in $TOOLS (run from the repo root)" >&2; exit 1; }
+
   local el=$(( $(date +%s) - t0 ))
   if [ "$mode" = refuse ]; then
     if grep -q "cif route FAILED" "$out/$l.compare.txt"; then
